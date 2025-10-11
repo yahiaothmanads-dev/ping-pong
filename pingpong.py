@@ -6,10 +6,13 @@ w = 700
 h = 500
 
 window = display.set_mode((w, h))
-display.set_caption("shooter game")
+display.set_caption("ping pong game")
 window.fill((100, 200, 150))
 
-    
+
+
+
+
 
 class GameSprite(sprite.Sprite):
     def __init__(self, image_filename, x, y, w, h, speed):
@@ -30,45 +33,66 @@ class Player(GameSprite):
         keys_pressed = key.get_pressed()
 
         # left and right
-        if keys_pressed[K_UP] and (self.rect.y - self.speed) > 0:
+        if keys_pressed[K_w] and (self.rect.y - self.speed) > 0:
             self.rect.y -= self.speed
-        if keys_pressed[K_DOWN] and (self.rect.y + self.speed) < (h - 150):
+        if keys_pressed[K_s] and (self.rect.y + self.speed) < h - 150:
             self.rect.y += self.speed
-
 
     def update_r(self):
             keys_pressed = key.get_pressed()
 
             # left and right
-            if keys_pressed[K_w] and (self.rect.y - self.speed) > 0:
+            if keys_pressed[K_UP] and (self.rect.y - self.speed) > 0:
                 self.rect.y -= self.speed
-            if keys_pressed[K_s] and (self.rect.y + self.speed) < (h - 150):
+            if keys_pressed[K_DOWN] and (self.rect.y + self.speed) < h - 150:
                 self.rect.y += self.speed
 
-
-
-p1 = Player('paddle.png', 30, 200,50,150,4)
+p1 = Player('paddle.png', 30, 200, 50, 150, 4)
 p2 = Player('paddle.png', 620, 200, 50, 150, 4)
 ball = GameSprite('ball.png', 200, 200, 50, 50, 4)
 
+speed_x = 3
+speed_y = 3
+finish = False
 
 fps = 60
 clock = time.Clock()
-game = True
-while game:
+game = True 
 
+font.init()
+font = font.Font(None, 36)
+win1 = font.render("player 1 wins", True, (180, 0, 0))
+win2 = font.render("player 2 wins", True, (180, 0, 0))
+
+while game:
     for e in event.get():
         if e.type == QUIT:
-            game = False 
+            game = False
 
+    if finish != True:
+        window.fill((100, 200, 150))
+        ball.rect.x += speed_x
+        ball.rect.y += speed_y
 
-    p1.update_r()
-    p2.update_l()
+        if ball.rect.y > h-50 or ball.rect.y < 0:
+            speed_y *= -1
 
-    window.fill((100, 200, 150))
-    p1.reset()
-    p2.reset()
-    ball.reset()
+        if sprite.collide_rect(p1, ball) or sprite.collide_rect(p2, ball):
+            speed_x *= -1
+
+        if ball.rect.x > w-50:
+            finish = True
+            window.blit(win1, (200, 200))
+
+        if ball.rect.x < 0:
+            finish = True
+            window.blit(win2, (200, 200))
+
+        p1.update_l()
+        p2.update_r()
+        p1.reset()
+        p2.reset()
+        ball.reset()
 
     display.update()
     clock.tick(fps)
